@@ -9,7 +9,7 @@
 ![Iceberg](https://img.shields.io/badge/Iceberg-1.10.0-teal?logo=apache)
 ![MinIO](https://img.shields.io/badge/MinIO-Latest-blue?logo=minio)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker)
-![Dbt](https://img.shields.io/badge/dbt-orange?logo=dbt)
+![dbt](https://img.shields.io/badge/dbt-1.10.17-black?logo=getdbt&logoColor=white)
 
 ---
 
