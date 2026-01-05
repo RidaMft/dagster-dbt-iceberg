@@ -1,0 +1,49 @@
+name: 'retail_lakehouse'
+version: '1.0.0'
+config-version: 2
+
+profile: 'retail_lakehouse'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# 🔑 Configuration globale (héritée par tous les modèles)
+models:
+  retail_lakehouse:
+    # Catalogue Iceberg par défaut
+    +table_format: iceberg
+    +database: retail  
+    # Couche raw : vues légères sur les tables brutes Iceberg
+    raw:
+      +schema: raw
+      +materialized: view
+      +docs:
+        node_color: "#8A2BE2"  # Violet
+    # Couche silver : modèles incrémentaux
+    silver:
+      +schema: silver
+      +materialized: incremental
+      +unique_key: id
+      +incremental_strategy: merge
+      +docs:
+        node_color: "#20B2AA"  # Turquoise
+    # Couche gold : agrégats, business-ready
+    gold:
+      +schema: gold
+      +materialized: table
+      +docs:
+        node_color: "#FFD700"  # Or
+
+# Tests par défaut
+tests:
+  +store_failures: true
+  +severity: warn

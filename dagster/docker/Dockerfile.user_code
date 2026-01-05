@@ -1,0 +1,54 @@
+FROM python:3.11-bullseye
+
+# Installer OpenJDK 17 proprement (dans une seule couche pour minimiser la taille)
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends openjdk-17-jdk && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+# Définir JAVA_HOME — obligatoire pour Spark (surtout ≥ 3.3 avec Java 17)
+ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+ENV PATH="${JAVA_HOME}/bin:${PATH}"
+
+# Copier et installer les dépendances
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
+
+# Définir SPARK_HOME explicitement (IMPORTANT)
+ENV SPARK_HOME=/usr/local/lib/python3.11/site-packages/pyspark \
+    PATH="${PATH}:${SPARK_HOME}/bin"
+
+# Set versions
+ENV SPARK_VERSION=3.5.7
+ENV SPARK_MAJOR_VERSION=3.5
+ENV ICEBERG_VERSION=1.10.0
+ENV HADOOP_VERSION=3.3.4 
+ENV AWSJAVASDK_VERSION=1.12.353
+
+# 🔑 Télécharger les JARs critiques Iceberg
+# Download iceberg spark runtime
+RUN curl -L https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-spark-runtime-${SPARK_MAJOR_VERSION}_2.12/${ICEBERG_VERSION}/iceberg-spark-runtime-${SPARK_MAJOR_VERSION}_2.12-${ICEBERG_VERSION}.jar -o ${SPARK_HOME}/jars/iceberg-spark-runtime-${SPARK_MAJOR_VERSION}_2.12-${ICEBERG_VERSION}.jar
+
+# Download AWS bundle
+RUN curl -L https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-aws-bundle/${ICEBERG_VERSION}/iceberg-aws-bundle-${ICEBERG_VERSION}.jar -o ${SPARK_HOME}/jars/iceberg-aws-bundle-${ICEBERG_VERSION}.jar
+
+# Download GCP bundle
+RUN curl -L https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-gcp-bundle/${ICEBERG_VERSION}/iceberg-gcp-bundle-${ICEBERG_VERSION}.jar -o ${SPARK_HOME}/jars/iceberg-gcp-bundle-${ICEBERG_VERSION}.jar
+
+# Download Azure bundle
+RUN curl -L https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-azure-bundle/${ICEBERG_VERSION}/iceberg-azure-bundle-${ICEBERG_VERSION}.jar -o ${SPARK_HOME}/jars/iceberg-azure-bundle-${ICEBERG_VERSION}.jar
+
+# AWS S3A Hadoop
+RUN curl -L https://repo1.maven.org/maven2/com/amazonaws/aws-java-sdk-bundle/${AWSJAVASDK_VERSION}/aws-java-sdk-bundle-${AWSJAVASDK_VERSION}.jar -o ${SPARK_HOME}/jars/aws-java-sdk-bundle-${AWSJAVASDK_VERSION}.jar
+RUN curl -L https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-aws/${HADOOP_VERSION}/hadoop-aws-${HADOOP_VERSION}.jar -o ${SPARK_HOME}/jars/hadoop-aws-${HADOOP_VERSION}.jar
+
+# Ajouter le code
+WORKDIR /opt/dagster
+COPY ./dags/ /opt/dagster/
+COPY ./dbt/ /opt/dbt/
+
+# Exposer et lancer
+EXPOSE 4000
+CMD ["dagster", "api", "grpc", "-h", "0.0.0.0", "-p", "4000", "-f", "app.py"]

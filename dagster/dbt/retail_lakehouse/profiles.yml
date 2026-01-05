@@ -1,0 +1,50 @@
+retail_lakehouse:
+  target: local
+  outputs:
+    local:
+      type: spark
+      method: thrift
+      schema: retail
+      host: localhost
+      port: 10000
+      connect_retries: 1
+      connect_timeout: 60
+      retry_all: true
+      session_properties : 
+        spark.hadoop.fs.s3a.endpoint:http://localhost:9000
+        spark.hadoop.fs.s3a.access.key:minio
+        spark.hadoop.fs.s3a.secret.key:minio123
+        spark.hadoop.fs.s3a.path.style.access:true
+        spark.hadoop.fs.s3a.connection.ssl.enabled:false
+        spark.hadoop.fs.s3a.impl:org.apache.hadoop.fs.s3a.S3AFileSystem
+        spark.sql.catalog.retail:org.apache.iceberg.spark.SparkCatalog
+        spark.sql.catalog.retail.type:nessie
+        spark.sql.catalog.retail.uri:http://localhost:19120/api/v1
+        spark.sql.catalog.retail.warehouse:s3a://retail-lakehouse/
+        spark.sql.catalog.retail.s3.endpoint:http://localhost:9000
+        spark.sql.catalog.retail.s3.path-style-access:"true"
+        spark.sql.defaultCatalog:retail
+    dev:
+      type: spark
+      method: thrift
+      schema: retail
+      host: spark-master
+      port: 10000
+      connect_retries: 1
+      connect_timeout: 60
+      retry_all: true
+      session_properties : 
+        spark.hadoop.fs.s3a.endpoint:http://minio:9000
+        spark.hadoop.fs.s3a.access.key:minio
+        spark.hadoop.fs.s3a.secret.key:minio123
+        spark.hadoop.fs.s3a.path.style.access:true
+        spark.hadoop.fs.s3a.connection.ssl.enabled:false
+        spark.hadoop.fs.s3a.impl:org.apache.hadoop.fs.s3a.S3AFileSystem
+        spark.sql.catalog.retail:org.apache.iceberg.spark.SparkCatalog
+        spark.sql.catalog.retail.type:nessie
+        spark.sql.catalog.retail.uri:http://nessie:19120/api/v1
+        spark.sql.catalog.retail.warehouse:s3a://retail-lakehouse/
+        spark.sql.catalog.retail.s3.endpoint:http://minio:9000
+        spark.sql.catalog.retail.s3.path-style-access:"true"
+        spark.sql.defaultCatalog:retail
+  

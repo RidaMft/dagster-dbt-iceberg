@@ -1,0 +1,27 @@
+# models/sources.yml
+version: 2
+
+sources:
+  - name: retail_raw
+    schema: raw
+    tables:
+      - name: sales
+        external:
+          location: 's3a://lakehouse-retail/raw/sales'
+          using: iceberg
+      - name: products
+        external:
+          location: 's3a://lakehouse-retail/raw/products'
+          using: iceberg
+      - name: stores
+        external:
+          location: 's3a://lakehouse-retail/raw/stores'
+          using: iceberg
+      - name: employees
+        external:
+          location: 's3a://lakehouse-retail/raw/employees'
+          using: iceberg
+      - name: inventory
+        external:
+          location: 's3a://lakehouse-retail/raw/inventory'
+          using: iceberg
